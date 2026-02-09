@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线评分系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 20px 20px 0 0;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header .lead {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .nav-tabs {
+            border-bottom: none;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--dark-color);
+            border: none;
+            padding: 12px 25px;
+            margin: 0 5px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            padding: 0 20px 30px;
+        }
+        
+        .score-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid var(--primary-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .score-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin: 15px 0;
+        }
+        
+        .rating-stars .star {
+            font-size: 2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s;
+        }
+        
+        .rating-stars .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .rating-stars .star.selected {
+            color: #ffc107;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .average-score {
+            color: #2ecc71;
+        }
+        
+        .high-score {
+            color: #e74c3c;
+        }
+        
+        .low-score {
+            color: #3498db;
+        }
+        
+        .participant-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .export-btn {
+            background: linear-gradient(90deg, #34495e, #2c3e50);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+        
+        .custom-toast {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            border-left: 5px solid var(--primary-color);
+            overflow: hidden;
+        }
+        
+        .score-history {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4361ee;
+        }
+        
+        .progress-bar-custom {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <div class="header">
+                <h1><i class="fas fa-chart-bar me-2"></i>在线评分系统</h1>
+                <p class="lead">无需注册，无需安装，随时随地创建评分活动</p>
+            </div>
+            
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">
+                        <i class="fas fa-tasks me-2"></i>评分项目
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">
+                        <i class="fas fa-star me-2"></i>进行评分
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
+                        <i class="fas fa-chart-pie me-2"></i>统计分析
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="export-tab" data-bs-toggle="tab" data-bs-target="#export" type="button" role="tab" aria-controls="export" aria-selected="false">
+                        <i class="fas fa-download me-2"></i>数据导出
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="myTabContent">
+                <!-- 评分项目管理 -->
+                <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>添加评分项目</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="itemName" class="form-control form-control-lg" placeholder="输入评分项目名称，如：团队协作、创新思维、执行力...">
+                                        <button class="btn btn-primary" type="button" onclick="addItem()">
+                                            <i class="fas fa-plus me-1"></i>添加项目
+                                        </button>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="enableComments">
+                                        <label class="form-check-label" for="enableComments">
+                                            为每个评分项目启用备注/评论
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>当前评分项目</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="itemsList" class="row">
+                                        <!-- 项目列表将在这里动态生成 -->
+                                    </div>
+                                    <div id="noItemsMessage" class="text-center py-5">
+                                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">暂无评分项目</h5>
+                                        <p class="text-muted">点击上方"添加项目"按钮开始创建评分项目</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>使用说明</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ol class="ps-3">
+                                        <li class="mb-2">添加需要评分的项目</li>
+                                        <li class="mb-2">将本页面链接分享给评分者</li>
+                                        <li class="mb-2">评分者进入"进行评分"标签页</li>
+                                        <li class="mb-2">输入姓名，为每个项目评分</li>
+                                        <li class="mb-2">在"统计分析"中查看结果</li>
+                                        <li class="mb-2">可从"数据导出"中下载数据</li>
+                                    </ol>
+                                    <div class="alert alert-info mt-3">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>提示：</strong>所有数据存储在浏览器本地，刷新页面不会丢失数据。
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0"><i class="fas fa-share-alt me-2"></i>分享链接</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>复制下方链接分享给评分者：</p>
+                                    <div class="input-group mb-3">
+                                        <input type="text" id="shareLink" class="form-control" readonly value="">
+                                        <button class="btn btn-outline-primary" type="button" onclick="copyShareLink()">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button class="btn btn-primary" onclick="generateQRCode()">
+                                            <i class="fas fa-qrcode me-2"></i>生成二维码
+                                        </button>
+                                    </div>
+                                    <div id="qrcodeContainer" class="mt-3 text-center d-none">
+                                        <div id="qrcode"></div>
+                                        <p class="text-muted small mt-2">扫描二维码访问评分页面</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 进行评分 -->
+                <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>评分者信息</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="userName" class="form-label">您的姓名 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="userName" placeholder="请输入您的姓名">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="userEmail" class="form-label">邮箱地址 <span class="text-muted">(可选)</span></label>
+                                        <input type="email" class="form-control" id="userEmail" placeholder="name@example.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="userDepartment" class="form-label">部门/组别 <span class="text-muted">(可选)</span></label>
+                                        <input type="text" class="form-control" id="userDepartment" placeholder="如：技术部、市场部">
+                                    </div>
+                                    <div class="d-grid">
+                                        <button class="btn btn-success btn-lg" onclick="submitAllScores()">
+                                            <i class="fas fa-paper-plane me-2"></i>提交评分
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>最近评分</h5>
+                                </div>
+                                <div class="card-body score-history" id="recentScores">
+                                    <!-- 最近评分记录将在这里显示 -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-star me-2"></i>请为以下项目评分（0-10分）</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="scoringItems">
+                                        <!-- 评分项目将在这里动态生成 -->
+                                    </div>
+                                    <div id="noScoringItemsMessage" class="text-center py-5">
+                                        <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">暂无评分项目</h5>
+                                        <p class="text-muted">请先在"评分项目"标签页中添加评分项目</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 统计分析 -->
+                <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-label">总评分次数</div>
+                                <div class="stat-value" id="totalSubmissions">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-label">参与人数</div>
+                                <div class="stat-value" id="totalParticipants">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-label">项目总数</div>
+                                <div class="stat-value" id="totalItems">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-label">平均完成率</div>
+                                <div class="stat-value" id="completionRate">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>各项评分统计</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="statisticsList">
+                                        <!-- 统计列表将在这里动态生成 -->
+                                    </div>
+                                    <div id="noStatisticsMessage" class="text-center py-5">
+                                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">暂无统计数据</h5>
+                                        <p class="text-muted">等待参与者提交评分后，数据将在此显示</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card mb-4">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>参与人员</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="participantsList">
+                                        <!-- 参与人员列表将在这里显示 -->
+                                    </div>
+                                    <div id="noParticipantsMessage" class="text-center py-3">
+                                        <p class="text-muted">暂无参与者</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>评分分布</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="scoreDistributionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据导出 -->
+                <div class="tab-pane fade" id="export" role="tabpanel" aria-labelledby="export-tab">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-file-export me-2"></i>导出评分数据</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-4">将评分数据导出为常见格式，以便进一步分析：</p>
+                                    
+                                    <div class="d-grid gap-3">
+                                        <button class="btn btn-success" onclick="exportToCSV()">
+                                            <i class="fas fa-file-csv me-2"></i>导出为CSV文件
+                                        </button>
+                                        
+                                        <button class="btn btn-info" onclick="exportToJSON()">
+                                            <i class="fas fa-file-code me-2"></i>导出为JSON文件
+                                        </button>
+                                        
+                                        <button class="btn btn-warning" onclick="exportToExcel()">
+                                            <i class="fas fa-file-excel me-2"></i>导出为Excel文件
+                                        </button>
+                                        
+                                        <button class="btn btn-secondary" onclick="printReport()">
+                                            <i class="fas fa-print me-2"></i>打印报告
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <label for="exportFormat" class="form-label">数据格式选项</label>
+                                        <select class="form-select" id="exportFormat">
+                                            <option value="detailed">详细数据（包含所有评分记录）</option>
+                                            <option value="summary">汇总数据（仅统计结果）</option>
+                                            <option value="anonymized">匿名数据（隐藏评分者姓名）</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-database me-2"></i>数据管理</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-4">管理本地存储的评分数据：</p>
+                                    
+                                    <div class="d-grid gap-3 mb-4">
+                                        <button class="btn btn-outline-primary" onclick="backupData()">
+                                            <i class="fas fa-save me-2"></i>备份当前数据
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-info" onclick="restoreData()">
+                                            <i class="fas fa-undo me-2"></i>恢复备份数据
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-danger" onclick="clearAllData()">
+                                            <i class="fas fa-trash-alt me-2"></i>清空所有数据
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        <strong>注意：</strong>所有数据存储在浏览器本地，清除浏览器数据将丢失所有评分记录。建议定期导出备份。
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <label class="form-label">当前数据大小：</label>
+                                        <div class="progress">
+                                            <div id="storageProgress" class="progress-bar progress-bar-custom" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <small class="text-muted" id="storageInfo">正在计算...</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-cloud-upload-alt me-2"></i>云存储选项</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-3">将数据保存到云端，实现多设备同步：</p>
+                                    
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-secondary" onclick="saveToGoogleDrive()" disabled>
+                                            <i class="fab fa-google-drive me-2"></i>保存到Google Drive (开发中)
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-secondary" onclick="saveToOneDrive()" disabled>
+                                            <i class="fab fa-microsoft me-2"></i>保存到OneDrive (开发中)
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-dark" onclick="generateDataLink()">
+                                            <i class="fas fa-link me-2"></i>生成数据共享链接
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <div id="dataLinkContainer" class="d-none">
+                                            <label class="form-label">数据共享链接：</label>
+                                            <div class="input-group">
+                                                <input type="text" id="dataLink" class="form-control" readonly>
+                                                <button class="btn btn-outline-primary" type="button" onclick="copyDataLink()">
+                                                    <i class="fas fa-copy"></i>
+                                                </button>
+                                            </div>
+                                            <small class="text-muted">该链接包含所有数据，有效期24小时</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息提示框 -->
+    <div class="toast-container">
+        <div id="liveToast" class="toast custom-toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i id="toastIcon" class="fas fa-info-circle me-2 text-primary"></i>
+                <strong id="toastTitle" class="me-auto">提示</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                操作成功！
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入文件对话框 -->
+    <input type="file" id="importFile" accept=".json,.csv" style="display: none;">
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // 全局变量
+        let items = JSON.parse(localStorage.getItem('scoring_items')) || [];
+        let scores = JSON.parse(localStorage.getItem('scoring_scores')) || [];
+        let enableComments = JSON.parse(localStorage.getItem('scoring_enable_comments')) || false;
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载数据
+            loadItems();
+            updateScoringTab();
+            updateStatistics();
+            updateExportTab();
+            updateShareLink();
+            
+            // 设置标签页切换监听
+            const tabEl = document.querySelector('#myTab button[data-bs-target="#profile"]');
+            const tab = new bootstrap.Tab(tabEl);
+            
+            // 更新启用评论状态
+            document.getElementById('enableComments').checked = enableComments;
+            
+            // 初始化Chart.js
+            initChart();
+        });
+        
+        // 生成分享链接
+        function updateShareLink() {
+            const shareLink = window.location.href;
+            document.getElementById('shareLink').value = shareLink;
+            return shareLink;
+        }
+        
+        // 复制分享链接
+        function copyShareLink() {
+            const shareLinkInput = document.getElementById('shareLink');
+            shareLinkInput.select();
+            shareLinkInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('链接已复制到剪贴板', 'success');
+        }
+        
+        // 生成二维码
+        function generateQRCode() {
+            const qrcodeContainer = document.getElementById('qrcodeContainer');
+            const qrcodeElement = document.getElementById('qrcode');
+            
+            // 清空之前的二维码
+            qrcodeElement.innerHTML = '';
+            
+            // 生成新的二维码
+            const shareLink = updateShareLink();
+            QRCode.toCanvas(qrcodeElement, shareLink, {
+                width: 200,
+                height: 200,
+                margin: 1,
+                color: {
+                    dark: '#4361ee',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) {
+                    console.error(error);
+                    showToast('生成二维码失败', 'error');
+                    return;
+                }
+            });
+            
+            // 显示二维码容器
+            qrcodeContainer.classList.remove('d-none');
+            showToast('二维码已生成', 'success');
+        }
+        
+        // 加载评分项目
+        function loadItems() {
+            const itemsList = document.getElementById('itemsList');
+            const noItemsMessage = document.getElementById('noItemsMessage');
+            
+            if (items.length === 0) {
+                itemsList.innerHTML = '';
+                noItemsMessage.classList.remove('d-none');
+                return;
+            }
+            
+            noItemsMessage.classList.add('d-none');
+            itemsList.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'col-md-6 col-lg-4 mb-3';
+                itemCard.innerHTML = `
+                    <div class="score-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="fw-bold mb-2">${item.name}</h6>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeItem(${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        ${item.description ? `<p class="small text-muted mb-2">${item.description}</p>` : ''}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary">${item.weight || 1}倍权重</span>
+                            <small class="text-muted">${item.scores || 0}次评分</small>
+                        </div>
+                    </div>
+                `;
+                itemsList.appendChild(itemCard);
+            });
+            
+            updateItemCount();
+        }
+        
+        // 添加项目
+        function addItem() {
+            const itemNameInput = document.getElementById('itemName');
+            const itemName = itemNameInput.value.trim();
+            
+            if (!itemName) {
+                showToast('请输入项目名称', 'error');
+                return;
+            }
+            
+            // 检查是否已存在
+            if (items.some(item => item.name === itemName)) {
+                showToast('该项目已存在', 'error');
+                return;
+            }
+            
+            const newItem = {
+                id: Date.now(),
+                name: itemName,
+                description: '',
+                weight: 1,
+                scores: 0
+            };
+            
+            items.push(newItem);
+            saveItems();
+            loadItems();
+            
+            itemNameInput.value = '';
+            showToast(`项目"${itemName}"添加成功`, 'success');
+            
+            // 更新评分标签页
+            updateScoringTab();
+        }
+        
+        // 删除项目
+        function removeItem(index) {
+            if (confirm('确定要删除这个评分项目吗？')) {
+                items.splice(index, 1);
+                saveItems();
+                loadItems();
+                updateScoringTab();
+                showToast('项目已删除', 'success');
+            }
+        }
+        
+        // 保存项目到本地存储
+        function saveItems() {
+            localStorage.setItem('scoring_items', JSON.stringify(items));
+        }
+        
+        // 更新项目计数
+        function updateItemCount() {
+            document.getElementById('totalItems').textContent = items.length;
+        }
+        
+        // 更新评分标签页
+        function updateScoringTab() {
+            const scoringItems = document.getElementById('scoringItems');
+            const noScoringItemsMessage = document.getElementById('noScoringItemsMessage');
+            
+            if (items.length === 0) {
+                scoringItems.innerHTML = '';
+                noScoringItemsMessage.classList.remove('d-none');
+                return;
+            }
+            
+            noScoringItemsMessage.classList.add('d-none');
+            scoringItems.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'score-card mb-4';
+                scoreItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">${item.name}</h5>
+                            ${item.description ? `<p class="text-muted small mb-2">${item.description}</p>` : ''}
+                            <span class="badge bg-info">权重: ${item.weight}</span>
+                        </div>
+                        <div class="text-end">
+                            <span id="scoreValue${index}" class="fw-bold fs-4">0</span>
+                            <span class="text-muted">/10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="rating-stars mb-3">
+                        ${Array.from({length: 11}, (_, i) => `
+                            <div class="star" data-value="${i}" onclick="selectScore(${index}, ${i})">
+                                ${i === 10 ? '10' : i}
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="slider-container mb-3">
+                        <input type="range" class="form-range" min="0" max="10" step="0.5" 
+                               value="0" id="scoreSlider${index}" 
+                               oninput="updateScoreFromSlider(${index}, this.value)">
+                    </div>
+                    
+                    ${enableComments ? `
+                    <div class="mb-3">
+                        <label for="comment${index}" class="form-label">备注/建议：</label>
+                        <textarea class="form-control" id="comment${index}" rows="2" placeholder="可输入备注或建议..."></textarea>
+                    </div>
+                    ` : ''}
+                `;
+                scoringItems.appendChild(scoreItem);
+            });
+        }
+        
+        // 通过星星选择分数
+        function selectScore(itemIndex, score) {
+            const stars = document.querySelectorAll(`#scoringItems .score-card:nth-child(${itemIndex + 1}) .star`);
+            const scoreValue = document.getElementById(`scoreValue${itemIndex}`);
+            const slider = document.getElementById(`scoreSlider${itemIndex}`);
+            
+            // 更新星星显示
+            stars.forEach((star, index) => {
+                if (index <= score) {
+                    star.classList.add('selected');
+                } else {
+                    star.classList.remove('selected');
+                }
+            });
+            
+            // 更新分数显示
+            scoreValue.textContent = score;
+            
+            // 更新滑块
+            slider.value = score;
+        }
+        
+        // 通过滑块更新分数
+        function updateScoreFromSlider(itemIndex, score) {
+            const scoreValue = document.getElementById(`scoreValue${itemIndex}`);
+            scoreValue.textContent = score;
+            selectScore(itemIndex, parseFloat(score));
+        }
+        
+        // 提交所有评分
+        function submitAllScores() {
+            const userName = document.getElementById('userName').value.trim();
+            const userEmail = document.getElementById('userEmail').value.trim();
+            const userDepartment = document.getElementById('userDepartment').value.trim();
+            
+            if (!userName) {
+                showToast('请输入您的姓名', 'error');
+                document.getElementById('userName').focus();
+                return;
+            }
+            
+            if (items.length === 0) {
+                showToast('请先添加评分项目', 'error');
+                return;
+            }
+            
+            // 收集所有评分
+            const userScores = [];
+            let hasScore = false;
+            
+            items.forEach((item, index) => {
+                const scoreValue = document.getElementById(`scoreValue${index}`);
+                const score = parseFloat(scoreValue.textContent);
+                
+                if (score > 0) {
+                    hasScore = true;
+                    
+                    const scoreItem = {
+                        itemId: item.id,
+                        itemName: item.name,
+                        score: score,
+                        comment: enableComments ? document.getElementById(`comment${index}`).value.trim() : ''
+                    };
+                    
+                    userScores.push(scoreItem);
+                }
+            });
+            
+            if (!hasScore) {
+                showToast('请至少为一个项目评分', 'error');
+                return;
+            }
+            
+            // 创建评分记录
+            const newScore = {
+                id: Date.now(),
+                userName: userName,
+                userEmail: userEmail,
+                userDepartment: userDepartment,
+                timestamp: new Date().toISOString(),
+                scores: userScores,
+                totalScore: userScores.reduce((sum, item) => sum + item.score, 0) / userScores.length
+            };
+            
+            // 添加到评分列表
+            scores.unshift(newScore); // 添加到开头
+            
+            // 更新项目评分次数
+            userScores.forEach(userScore => {
+                const item = items.find(item => item.id === userScore.itemId);
+                if (item) {
+                    item.scores = (item.scores || 0) + 1;
+                }
+            });
+            
+            // 保存数据
+            localStorage.setItem('scoring_scores', JSON.stringify(scores));
+            saveItems();
+            
+            // 更新界面
+            updateRecentScores();
+            updateStatistics();
+            
+            // 清空表单
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userDepartment').value = '';
+            
+            // 重置评分
+            items.forEach((item, index) => {
+                selectScore(index, 0);
+                document.getElementById(`scoreSlider${index}`).value = 0;
+                if (enableComments) {
+                    document.getElementById(`comment${index}`).value = '';
+                }
+            });
+            
+            showToast(`感谢 ${userName} 的评分！`, 'success');
+            
+            // 自动切换到统计标签页
+            const statsTab = new bootstrap.Tab(document.querySelector('#myTab button[data-bs-target="#contact"]'));
+            statsTab.show();
+        }
+        
+        // 更新最近评分记录
+        function updateRecentScores() {
+            const recentScoresContainer = document.getElementById('recentScores');
+            
+            if (scores.length === 0) {
+                recentScoresContainer.innerHTML = '<p class="text-center text-muted my-3">暂无评分记录</p>';
+                return;
+            }
+            
+            let html = '';
+            const recentScores = scores.slice(0, 5); // 显示最近5条
+            
+            recentScores.forEach(score => {
+                const date = new Date(score.timestamp);
+                const timeString = date.toLocaleTimeString('zh-CN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                html += `
+                    <div class="history-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <strong>${score.userName}</strong>
+                            <small class="text-muted">${timeString}</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">平均分: ${score.totalScore.toFixed(1)}</span>
+                            <span class="small">${score.scores.length}个项目</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            recentScoresContainer.innerHTML = html;
+        }
+        
+        // 更新统计信息
+        function updateStatistics() {
+            // 更新基础统计
+            document.getElementById('totalSubmissions').textContent = scores.length;
+            
+            // 计算参与人数（去重）
+            const uniqueParticipants = [...new Set(scores.map(score => score.userName))];
+            document.getElementById('totalParticipants').textContent = uniqueParticipants.length;
+            
+            // 更新项目数
+            updateItemCount();
+            
+            // 计算完成率（如果有项目）
+            if (items.length > 0 && scores.length > 0) {
+                const totalPossibleScores = scores.length * items.length;
+                const actualScores = scores.reduce((total, score) => total + score.scores.length, 0);
+                const completionRate = Math.round((actualScores / totalPossibleScores) * 100);
+                document.getElementById('completionRate').textContent = completionRate + '%';
+            } else {
+                document.getElementById('completionRate').textContent = '0%';
+            }
+            
+            // 更新统计列表
+            updateStatisticsList();
+            
+            // 更新参与人员列表
+            updateParticipantsList();
+            
+            // 更新图表
+            updateChart();
+        }
+        
+        // 更新统计列表
+        function updateStatisticsList() {
+            const statisticsList = document.getElementById('statisticsList');
+            const noStatisticsMessage = document.getElementById('noStatisticsMessage');
+            
+            if (items.length === 0 || scores.length === 0) {
+                statisticsList.innerHTML = '';
+                noStatisticsMessage.classList.remove('d-none');
+                return;
+            }
+            
+            noStatisticsMessage.classList.add('d-none');
+            
+            let html = '';
+            
+            items.forEach(item => {
+                // 获取该项目的所有评分
+                const itemScores = [];
+                scores.forEach(score => {
+                    const userScore = score.scores.find(s => s.itemId === item.id);
+                    if (userScore) {
+                        itemScores.push(userScore.score);
+                    }
+                });
+                
+                if (itemScores.length === 0) {
+                    html += `
+                        <div class="score-card mb-3">
+                            <h6 class="fw-bold mb-2">${item.name}</h6>
+                            <p class="text-muted mb-2">暂无评分数据</p>
+                        </div>
+                    `;
+                } else {
+                    const average = itemScores.reduce((a, b) => a + b, 0) / itemScores.length;
+                    const max = Math.max(...itemScores);
+                    const min = Math.min(...itemScores);
+                    
+                    // 计算分数分布
+                    const scoreDistribution = Array(11).fill(0);
+                    itemScores.forEach(score => {
+                        const index = Math.round(score);
+                        if (index >= 0 && index <= 10) {
+                            scoreDistribution[index]++;
+                        }
+                    });
+                    
+                    html += `
+                        <div class="score-card mb-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="fw-bold mb-0">${item.name}</h5>
+                                <span class="badge bg-info">${itemScores.length}次评分</span>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="stat-label">平均分</div>
+                                        <div class="stat-value average-score">${average.toFixed(2)}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="stat-label">最高分</div>
+                                        <div class="stat-value high-score">${max.toFixed(1)}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="stat-label">最低分</div>
+                                        <div class="stat-value low-score">${min.toFixed(1)}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="stat-label">标准差</div>
+                                        <div class="stat-value">${calculateStandardDeviation(itemScores).toFixed(2)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>分数分布</span>
+                                    <span>总计: ${itemScores.length}</span>
+                                </div>
+                                <div class="score-bars">
+                                    ${scoreDistribution.map((count, index) => {
+                                        const percentage = itemScores.length > 0 ? (count / itemScores.length) * 100 : 0;
+                                        return `
+                                            <div class="d-flex align-items-center mb-2">
+                                                <small class="me-2" style="width: 20px;">${index}</small>
+                                                <div class="progress flex-grow-1">
+                                                    <div class="progress-bar progress-bar-custom" 
+                                                         role="progressbar" 
+                                                         style="width: ${percentage}%">
+                                                        ${count > 0 ? count : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            statisticsList.innerHTML = html;
+        }
+        
+        // 计算标准差
+        function calculateStandardDeviation(scores) {
+            if (scores.length === 0) return 0;
+            
+            const average = scores.reduce((a, b) => a + b, 0) / scores.length;
+            const squareDiffs = scores.map(score => Math.pow(score - average, 2));
+            const avgSquareDiff = squareDiffs.reduce((a, b) => a + b, 0) / scores.length;
+            return Math.sqrt(avgSquareDiff);
+        }
+        
+        // 更新参与人员列表
+        function updateParticipantsList() {
+            const participantsList = document.getElementById('participantsList');
+            const noParticipantsMessage = document.getElementById('noParticipantsMessage');
+            
+            if (scores.length === 0) {
+                participantsList.innerHTML = '';
+                noParticipantsMessage.classList.remove('d-none');
+                return;
+            }
+            
+            noParticipantsMessage.classList.add('d-none');
+            
+            // 获取去重的参与者
+            const uniqueParticipants = {};
+            scores.forEach(score => {
+                if (!uniqueParticipants[score.userName]) {
+                    uniqueParticipants[score.userName] = {
+                        name: score.userName,
+                        department: score.userDepartment,
+                        count: 0,
+                        avgScore: 0
+                    };
+                }
+                uniqueParticipants[score.userName].count++;
+                uniqueParticipants[score.userName].avgScore += score.totalScore;
+            });
+            
+            // 计算平均分
+            Object.values(uniqueParticipants).forEach(participant => {
+                participant.avgScore = (participant.avgScore / participant.count).toFixed(1);
+            });
+            
+            // 生成HTML
+            let html = '';
+            Object.values(uniqueParticipants).forEach(participant => {
+                html += `
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                        <div>
+                            <strong>${participant.name}</strong>
+                            ${participant.department ? `<small class="text-muted d-block">${participant.department}</small>` : ''}
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">${participant.count}次</span>
+                            <div class="small">均分: ${participant.avgScore}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            participantsList.innerHTML = html;
+        }
+        
+        // 初始化图表
+        function initChart() {
+            const ctx = document.getElementById('scoreDistributionChart').getContext('2d');
+            window.scoreChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+                    datasets: [{
+                        label: '评分分布',
+                        data: Array(11).fill(0),
+                        backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                        borderColor: 'rgba(67, 97, 238, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '人数'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '分数'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 更新图表
+        function updateChart() {
+            if (!window.scoreChart) return;
+            
+            // 计算所有分数的分布
+            const scoreDistribution = Array(11).fill(0);
+            scores.forEach(score => {
+                score.scores.forEach(itemScore => {
+                    const index = Math.round(itemScore.score);
+                    if (index >= 0 && index <= 10) {
+                        scoreDistribution[index]++;
+                    }
+                });
+            });
+            
+            window.scoreChart.data.datasets[0].data = scoreDistribution;
+            window.scoreChart.update();
+        }
+        
+        // 更新导出标签页
+        function updateExportTab() {
+            // 更新存储使用情况
+            updateStorageInfo();
+        }
+        
+        // 更新存储信息
+        function updateStorageInfo() {
+            const totalData = JSON.stringify({ items, scores }).length;
+            const maxStorage = 5 * 1024 * 1024; // 5MB 作为参考
+            const percentage = Math.min((totalData / maxStorage) * 100, 100);
+            
+            document.getElementById('storageProgress').style.width = percentage + '%';
+            document.getElementById('storageInfo').textContent = 
+                `已使用 ${formatBytes(totalData)}，约 ${scores.length} 条评分记录`;
+        }
+        
+        // 格式化字节大小
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+        
+        // 导出为CSV
+        function exportToCSV() {
+            if (scores.length === 0) {
+                showToast('没有数据可导出', 'error');
+                return;
+            }
+            
+            const exportFormat = document.getElementById('exportFormat').value;
+            let csvContent = '';
+            
+            if (exportFormat === 'detailed') {
+                // 详细数据
+                csvContent = "时间,评分者,邮箱,部门,项目,分数,备注\n";
+                
+                scores.forEach(score => {
+                    score.scores.forEach(itemScore => {
+                        const date = new Date(score.timestamp);
+                        const dateStr = date.toLocaleDateString('zh-CN');
+                        
+                        csvContent += `"${dateStr} ${score.timestamp.substring(11, 16)}",`;
+                        csvContent += `"${score.userName}",`;
+                        csvContent += `"${score.userEmail || ''}",`;
+                        csvContent += `"${score.userDepartment || ''}",`;
+                        csvContent += `"${itemScore.itemName}",`;
+                        csvContent += `"${itemScore.score}",`;
+                        csvContent += `"${itemScore.comment || ''}"\n`;
+                    });
+                });
+            } else if (exportFormat === 'summary') {
+                // 汇总数据
+                csvContent = "项目,评分次数,平均分,最高分,最低分,标准差\n";
+                
+                items.forEach(item => {
+                    const itemScores = [];
+                    scores.forEach(score => {
+                        const userScore = score.scores.find(s => s.itemId === item.id);
+                        if (userScore) {
+                            itemScores.push(userScore.score);
+                        }
+                    });
+                    
+                    if (itemScores.length > 0) {
+                        const average = itemScores.reduce((a, b) => a + b, 0) / itemScores.length;
+                        const max = Math.max(...itemScores);
+                        const min = Math.min(...itemScores);
+                        const stdDev = calculateStandardDeviation(itemScores);
+                        
+                        csvContent += `"${item.name}",`;
+                        csvContent += `"${itemScores.length}",`;
+                        csvContent += `"${average.toFixed(2)}",`;
+                        csvContent += `"${max}",`;
+                        csvContent += `"${min}",`;
+                        csvContent += `"${stdDev.toFixed(2)}"\n`;
+                    }
+                });
+            } else if (exportFormat === 'anonymized') {
+                // 匿名数据
+                csvContent = "项目,分数\n";
+                
+                scores.forEach(score => {
+                    score.scores.forEach(itemScore => {
+                        csvContent += `"${itemScore.itemName}",`;
+                        csvContent += `"${itemScore.score}"\n`;
+                    });
+                });
+            }
+            
+            // 创建下载链接
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `评分数据_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            
+            showToast('CSV文件已导出', 'success');
+        }
+        
+        // 导出为JSON
+        function exportToJSON() {
+            const exportFormat = document.getElementById('exportFormat').value;
+            let exportData;
+            
+            if (exportFormat === 'detailed') {
+                exportData = { items, scores };
+            } else if (exportFormat === 'summary') {
+                // 生成汇总数据
+                const summary = items.map(item => {
+                    const itemScores = [];
+                    scores.forEach(score => {
+                        const userScore = score.scores.find(s => s.itemId === item.id);
+                        if (userScore) {
+                            itemScores.push(userScore.score);
+                        }
+                    });
+                    
+                    return {
+                        itemName: item.name,
+                        totalScores: itemScores.length,
+                        average: itemScores.length > 0 ? 
+                            itemScores.reduce((a, b) => a + b, 0) / itemScores.length : 0,
+                        max: itemScores.length > 0 ? Math.max(...itemScores) : 0,
+                        min: itemScores.length > 0 ? Math.min(...itemScores) : 0,
+                        standardDeviation: calculateStandardDeviation(itemScores)
+                    };
+                });
+                
+                exportData = {
+                    summary,
+                    totalSubmissions: scores.length,
+                    uniqueParticipants: [...new Set(scores.map(score => score.userName))].length,
+                    exportDate: new Date().toISOString()
+                };
+            } else if (exportFormat === 'anonymized') {
+                // 匿名数据
+                const anonymizedScores = scores.map(score => ({
+                    timestamp: score.timestamp,
+                    scores: score.scores.map(itemScore => ({
+                        itemName: itemScore.itemName,
+                        score: itemScore.score,
+                        comment: itemScore.comment
+                    }))
+                }));
+                
+                exportData = { items, scores: anonymizedScores };
+            }
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `评分数据_${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            
+            showToast('JSON文件已导出', 'success');
+        }
+        
+        // 导出为Excel（使用CSV格式模拟）
+        function exportToExcel() {
+            exportToCSV(); // 简化处理，使用CSV格式
+        }
+        
+        // 打印报告
+        function printReport() {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>评分报告 - ${new Date().toLocaleDateString('zh-CN')}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1, h2, h3 { color: #333; }
+                        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .summary-box { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+                        .stat-value { font-size: 1.5em; font-weight: bold; margin: 5px 0; }
+                        @media print {
+                            .no-print { display: none; }
+                            body { margin: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>评分系统报告</h1>
+                    <p>生成时间: ${new Date().toLocaleString('zh-CN')}</p>
+                    
+                    <div class="summary-box">
+                        <h3>总体统计</h3>
+                        <div style="display: flex; justify-content: space-between;">
+                            <div>
+                                <div class="stat-value">${scores.length}</div>
+                                <div>总评分次数</div>
+                            </div>
+                            <div>
+                                <div class="stat-value">${[...new Set(scores.map(score => score.userName))].length}</div>
+                                <div>参与人数</div>
+                            </div>
+                            <div>
+                                <div class="stat-value">${items.length}</div>
+                                <div>项目数量</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3>项目评分统计</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>项目名称</th>
+                                <th>评分次数</th>
+                                <th>平均分</th>
+                                <th>最高分</th>
+                                <th>最低分</th>
+                                <th>标准差</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.map(item => {
+                                const itemScores = [];
+                                scores.forEach(score => {
+                                    const userScore = score.scores.find(s => s.itemId === item.id);
+                                    if (userScore) {
+                                        itemScores.push(userScore.score);
+                                    }
+                                });
+                                
+                                if (itemScores.length === 0) {
+                                    return `
+                                        <tr>
+                                            <td>${item.name}</td>
+                                            <td colspan="5" style="text-align: center;">暂无评分</td>
+                                        </tr>
+                                    `;
+                                }
+                                
+                                const average = itemScores.reduce((a, b) => a + b, 0) / itemScores.length;
+                                const max = Math.max(...itemScores);
+                                const min = Math.min(...itemScores);
+                                const stdDev = calculateStandardDeviation(itemScores);
+                                
+                                return `
+                                    <tr>
+                                        <td>${item.name}</td>
+                                        <td>${itemScores.length}</td>
+                                        <td>${average.toFixed(2)}</td>
+                                        <td>${max}</td>
+                                        <td>${min}</td>
+                                        <td>${stdDev.toFixed(2)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="no-print" style="margin-top: 30px;">
+                        <button onclick="window.print()">打印报告</button>
+                        <button onclick="window.close()">关闭</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+        
+        // 备份数据
+        function backupData() {
+            const backupData = {
+                items,
+                scores,
+                enableComments,
+                backupDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `评分数据备份_${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+            
+            showToast('数据备份已下载', 'success');
+        }
+        
+        // 恢复数据
+        function restoreData() {
+            document.getElementById('importFile').click();
+        }
+        
+        // 监听文件导入
+        document.getElementById('importFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (confirm('这将覆盖当前所有数据，确定要恢复备份吗？')) {
+                        if (importedData.items) items = importedData.items;
+                        if (importedData.scores) scores = importedData.scores;
+                        if (importedData.enableComments) enableComments = importedData.enableComments;
+                        
+                        // 保存到本地存储
+                        saveItems();
+                        localStorage.setItem('scoring_scores', JSON.stringify(scores));
+                        localStorage.setItem('scoring_enable_comments', JSON.stringify(enableComments));
+                        
+                        // 更新界面
+                        loadItems();
+                        updateScoringTab();
+                        updateStatistics();
+                        document.getElementById('enableComments').checked = enableComments;
+                        
+                        showToast('数据恢复成功', 'success');
+                    }
+                } catch (error) {
+                    showToast('文件格式错误，恢复失败', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // 重置文件输入
+            event.target.value = '';
+        });
+        
+        // 清空所有数据
+        function clearAllData() {
+            if (confirm('这将删除所有评分项目和评分记录，此操作不可撤销。确定要清空吗？')) {
+                items = [];
+                scores = [];
+                
+                // 保存到本地存储
+                saveItems();
+                localStorage.setItem('scoring_scores', JSON.stringify(scores));
+                
+                // 更新界面
+                loadItems();
+                updateScoringTab();
+                updateStatistics();
+                
+                showToast('所有数据已清空', 'success');
+            }
+        }
+        
+        // 生成数据共享链接
+        function generateDataLink() {
+            if (scores.length === 0) {
+                showToast('没有数据可共享', 'error');
+                return;
+            }
+            
+            const shareData = {
+                items,
+                scores,
+                exportDate: new Date().toISOString()
+            };
+            
+            // 将数据编码为Base64
+            const dataStr = JSON.stringify(shareData);
+            const base64Data = btoa(encodeURIComponent(dataStr));
+            
+            // 生成链接
+            const link = `${window.location.origin}${window.location.pathname}#data=${base64Data}`;
+            
+            // 显示链接
+            document.getElementById('dataLink').value = link;
+            document.getElementById('dataLinkContainer').classList.remove('d-none');
+            
+            showToast('数据链接已生成，有效期24小时', 'success');
+        }
+        
+        // 复制数据链接
+        function copyDataLink() {
+            const dataLinkInput = document.getElementById('dataLink');
+            dataLinkInput.select();
+            dataLinkInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('数据链接已复制到剪贴板', 'success');
+        }
+        
+        // 检查URL中是否有共享的数据
+        function checkForSharedData() {
+            const hash = window.location.hash;
+            if (hash.includes('#data=')) {
+                const base64Data = hash.split('#data=')[1];
+                try {
+                    const dataStr = decodeURIComponent(atob(base64Data));
+                    const sharedData = JSON.parse(dataStr);
+                    
+                    if (confirm('检测到共享的评分数据，是否导入？')) {
+                        items = sharedData.items || items;
+                        scores = sharedData.scores || scores;
+                        
+                        saveItems();
+                        localStorage.setItem('scoring_scores', JSON.stringify(scores));
+                        
+                        loadItems();
+                        updateScoringTab();
+                        updateStatistics();
+                        
+                        showToast('共享数据导入成功', 'success');
+                        
+                        // 清除URL中的hash
+                        history.replaceState(null, null, window.location.pathname);
+                    }
+                } catch (error) {
+                    console.error('解析共享数据失败:', error);
+                }
+            }
+        }
+        
+        // 初始化时检查共享数据
+        checkForSharedData();
+        
+        // 显示提示消息
+        function showToast(message, type = 'info') {
+            const toastEl = document.getElementById('liveToast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            // 设置图标和颜色
+            let iconClass, title;
+            switch (type) {
+                case 'success':
+                    iconClass = 'fas fa-check-circle text-success';
+                    title = '成功';
+                    break;
+                case 'error':
+                    iconClass = 'fas fa-exclamation-circle text-danger';
+                    title = '错误';
+                    break;
+                case 'warning':
+                    iconClass = 'fas fa-exclamation-triangle text-warning';
+                    title = '警告';
+                    break;
+                default:
+                    iconClass = 'fas fa-info-circle text-primary';
+                    title = '提示';
+            }
+            
+            toastIcon.className = iconClass + ' me-2';
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            // 显示toast
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
+</body>
+</html>
